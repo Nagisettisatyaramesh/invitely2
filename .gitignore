@@ -1,0 +1,29 @@
+node_modules
+.next
+out
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+.vercel
+.env*
+!.env.example
+.claude
+
+/invitationstudio 1/
+/invitationstudio 1.zip
+
+# Local Netlify folder
+.netlify
+
+# Go backend local state
+/backend/data/
+/backend/bin/
+/backend/.env
+
+# Unpacked studio prototype
+/invitation-studio-platform-v2/
+/invitation-studio-platform-v2.zip
+/deploy/.env
+/deploy/backups/
+/test-results/
+/.next-dev/

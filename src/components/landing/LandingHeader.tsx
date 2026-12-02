@@ -1,0 +1,65 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu, X } from "lucide-react";
+import styles from "@/app/landing.module.css";
+
+const links = [["Templates", "#templates"], ["How it works", "#how"], ["Openings", "#openings"], ["Features", "#features"], ["FAQ", "#faq"]];
+
+export function LandingHeader({ createHref, activePage }: { createHref: string; activePage?: "templates" }) {
+  const [open, setOpen] = useState(false);
+  // Section links point at the home page from every other page.
+  const onHome = usePathname() === "/";
+  const [scrolled, setScrolled] = useState(false);
+  const [section, setSection] = useState<string>();
+  const header = useRef<HTMLElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const navigation = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const update = () => {
+      setScrolled(window.scrollY > 8);
+      if (!onHome) return;
+      const threshold = (header.current?.offsetHeight ?? 68) + 32;
+      const visible = links.findLast(([, anchor]) => {
+        const target = document.getElementById(anchor.slice(1));
+        return target && target.getBoundingClientRect().top <= threshold;
+      });
+      setSection(visible?.[1]);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [onHome]);
+
+  useEffect(() => {
+    if (open) navigation.current?.querySelector("a")?.focus();
+  }, [open]);
+
+  return (
+    <header ref={header} className={styles.header} data-scrolled={scrolled} onKeyDown={event => {
+      if (event.key === "Escape" && open) {
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    }}>
+      <div className={`${styles.shell} ${styles.headerInner}`}>
+        <Link href="/" className={styles.brand}>invitely<span>.</span></Link>
+        <nav ref={navigation} id="landing-navigation" className={styles.nav} data-open={open} aria-label="Main navigation">
+          {links.map(([label, anchor]) => {
+            const current = activePage === "templates" && anchor === "#templates";
+            const href = current ? "/templates" : onHome ? anchor : `/${anchor}`;
+            return <a key={anchor} href={href} aria-current={current ? "page" : onHome && section === anchor ? "location" : undefined} onClick={() => setOpen(false)}>{label}</a>;
+          })}
+        </nav>
+        <Link href={createHref} className={`${styles.primary} ${styles.headerCta}`}>{createHref === "/templates" ? "Browse templates" : "Create an invitation"}</Link>
+        <button ref={trigger} type="button" className={styles.menu} aria-expanded={open} aria-controls="landing-navigation"
+          aria-label={open ? "Close navigation" : "Open navigation"} onClick={() => setOpen(value => !value)}>
+          {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+        </button>
+      </div>
+    </header>
+  );
+}

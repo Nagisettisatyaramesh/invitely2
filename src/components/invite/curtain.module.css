@@ -1,0 +1,644 @@
+.curtain, .thumbnail {
+  --velvet: linear-gradient(180deg, #180b0b69, transparent 18%, transparent 78%, #180b0b6e),
+    repeating-linear-gradient(90deg, #341319 0%, #512129 3%, #683038 6%, #5b252e 9%, #37151b 12%);
+}
+
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 24px;
+  overscroll-behavior: contain;
+}
+
+.left, .right {
+  position: absolute;
+  inset-block: 0;
+  width: calc(50% + 1px);
+  z-index: -1;
+  background: var(--velvet);
+  box-shadow: inset 0 0 35px #210e12a0;
+}
+
+.left { left: 0; border-right: 1px solid #a7686266; }
+.right { right: 0; border-left: 1px solid #1f0e12a8; }
+.sill {
+  position: absolute;
+  inset: 15px;
+  z-index: -1;
+  border: 1px solid #d6af7e72;
+  pointer-events: none;
+}
+
+.stationery {
+  display: grid;
+  justify-items: center;
+  width: min(100%, 430px);
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  padding: clamp(24px, 6vmin, 49px) clamp(17px, 5vw, 38px);
+  background: #f8efe0;
+  color: #382722;
+  outline: 1px solid #c6a67a;
+  outline-offset: -9px;
+  box-shadow: 0 12px 42px #1e090f72;
+  text-align: center;
+}
+
+.invited, .date, .hint { font-family: var(--inv-body), system-ui, sans-serif; }
+.invited { font-size: .75rem; font-weight: 600; letter-spacing: .085em; }
+.names { margin-top: 14px; max-width: 100%; overflow-wrap: anywhere; text-wrap: balance; font: 500 clamp(2.15rem, 7.6vw, 4.15rem)/.99 var(--inv-display), Georgia, serif; letter-spacing: -.036em; }
+.date { font-size: .87rem; margin-top: 11px; }
+.cta { display: grid; place-items: center; margin-top: 19px; border-radius: 99px; cursor: pointer; }
+.cta:focus-visible { outline: 2px solid #813b34; outline-offset: 5px; }
+.seal {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  aspect-ratio: 1;
+  border-radius: 48% 52% 50% 47%;
+  background: #723741;
+  color: #f9e7c6;
+  box-shadow: inset 0 0 0 4px #69303a, inset 0 0 0 5px #b57b78, 0 3px 8px #54212648;
+  white-space: nowrap;
+  font: 500 .95rem/1 var(--inv-display), Georgia, serif;
+  transition: transform .2s ease, background-color .2s ease;
+}
+.cta:hover .seal { transform: translateY(-2px); background: #884655; }
+.cta:active .seal { transform: scale(.96); }
+.hint { margin-top: 10px; color: #65473d; font-size: .83rem; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .seal { transition: none; }
+}
+
+.thumbnail {
+  display: grid;
+  place-items: center;
+  background: var(--velvet);
+  outline: 1px solid #d6af7e72;
+  outline-offset: -9px;
+}
+
+.thumbnailPaper {
+  display: grid;
+  justify-items: center;
+  width: 72%;
+  gap: 13px;
+  padding: 23px 12px;
+  border: 1px solid #c6a67a;
+  background: #f8efe0;
+  color: #382722;
+  text-align: center;
+}
+
+.thumbnailSeal {
+  width: 22px;
+  aspect-ratio: 1;
+  border-radius: 48% 52% 50% 47%;
+  background: #723741;
+  box-shadow: inset 0 0 0 2px #69303a, inset 0 0 0 3px #b57b78;
+}
+
+.mandapam {
+  position: fixed;
+  inset: var(--toolbar-height, 0px) 0 0;
+  z-index: 50;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: #34402f;
+  background: radial-gradient(ellipse at 50% 18%, #faf3df, #e7dcc0);
+}
+
+.mandapamArtwork {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  width: min(100%, 67vh);
+  background: #f4edda var(--mandapam-artwork) center / cover no-repeat;
+  box-shadow: 0 0 40px #5840211c;
+}
+
+.mandapamDetails {
+  display: grid;
+  justify-items: center;
+  width: min(calc(100% - 42px), 430px);
+  text-align: center;
+  padding-block: clamp(92px, 19vh, 176px) 24px;
+}
+.mandapamLabel, .mandapamDate, .mandapamHint {
+  font-family: var(--inv-body), system-ui, sans-serif;
+  color: #34402f;
+  font-weight: 550;
+}
+.mandapamLabel { font-size: .78rem; }
+.mandapamLabel, .mandapamDate { color: var(--art-ink, #34402f); }
+.mandapamNames {
+  margin-top: 10px;
+  color: var(--art-ink, inherit);
+  font: 550 clamp(2.1rem, 6.4vw, 3.8rem)/.99 var(--inv-display), Georgia, serif;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.mandapamDate { margin-top: 8px; font-size: .9rem; }
+@media (max-width: 340px) {
+  .mandapam[data-artwork=temple] .mandapamNames { font-size: clamp(1.58rem, 9vw, 1.9rem); }
+}
+.mandapamEnvelope {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: min(68vw, 248px);
+  aspect-ratio: 1.86;
+  margin-top: clamp(16px, 3vh, 30px);
+  border: 1px solid #aa8d59;
+  border-radius: 4px;
+  background: linear-gradient(145deg, #eccfa2, #d4b487);
+  box-shadow: 0 8px 20px #56402739, 0 2px 3px #37231835;
+  perspective: 850px;
+  cursor: pointer;
+}
+.mandapamEnvelope::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 5px;
+  border: 1px solid #a88b595e;
+}
+.mandapamEnvelope:focus-visible { outline: 2px solid #34402f; outline-offset: 5px; }
+.mandapamFold {
+  position: absolute;
+  z-index: 4;
+  inset: 0 0 33%;
+  transform-origin: center top;
+  clip-path: polygon(0 0, 100% 0, 52% 98%, 48% 98%);
+  background: linear-gradient(176deg,#faf0d6 1%,#f1e2bf 62%,#d9bf94);
+}
+.mandapamSeal {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 49px;
+  aspect-ratio: 1;
+  border-radius: 48% 52% 49% 51%;
+  color: #fff3d5;
+  background: radial-gradient(ellipse at 40% 28%,#4e6749,#304634 76%);
+  box-shadow: inset 1px 2px 2px #d6d5a956, inset 0 0 0 4px #394a34, inset 0 0 0 5px #899263, 0 3px 7px #44391958;
+  font: 600 .84rem/1 var(--inv-display), Georgia, serif;
+  white-space: nowrap;
+  transition: transform .24s ease, opacity .18s ease;
+}
+.mandapamEnvelope:hover .mandapamSeal { transform: scale(1.07); }
+.mandapamHint {
+  margin-top: 12px;
+  padding: 3px 8px;
+  background: #faf1dce8;
+  border-radius: 4px;
+  font-size: .78rem;
+}
+:is(.curtain, .mandapam)[data-opening=true] { pointer-events: none; }
+.mandapamLabel, .mandapamNames, .mandapamDate, .mandapamHint {
+  transition: opacity .22s ease, transform .22s ease;
+}
+.mandapam[data-opening=true] :is(.mandapamLabel, .mandapamNames, .mandapamDate, .mandapamHint) {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+.mandapam[data-opening=true] :is(.mandapamSeal, .lampHalo) { transition: none; }
+
+.envelopeLetter, .envelopePocket { position: absolute; pointer-events: none; }
+.envelopeLetter {
+  z-index: 2; inset: 9% 8% 12%; border: 1px solid #d5bb87; border-radius: 3px;
+  display: grid; align-content: center; gap: 4px; padding: 8px;
+  background: #fff5de var(--mandapam-artwork) center 82% / cover no-repeat;
+  outline: 1px solid #ab905b; outline-offset: -5px;
+  box-shadow: 0 4px 9px #38291d36;
+  color: #304334;
+  font: 550 .68rem/1.15 var(--inv-body), system-ui, sans-serif;
+}
+.envelopeLetter strong { font: 600 clamp(.88rem, 4vw, 1.19rem)/1.1 var(--inv-display), Georgia, serif; }
+.envelopeLetter span, .envelopeLetter small { font-size: .66rem; }
+.envelopeLetter::after {
+  content: ""; position: absolute; inset: 5px; z-index: -1;
+  background: linear-gradient(#fff6e3f4, #fff6e3e8 75%, #fff6e376);
+}
+.envelopeLetter { isolation: isolate; }
+.envelopePocket {
+  z-index: 3; inset: 0;
+  background:
+    linear-gradient(34deg,transparent 49%,#b492644d 50%,transparent 51%) left bottom / 50% 58% no-repeat,
+    linear-gradient(-34deg,transparent 49%,#b492644d 50%,transparent 51%) right bottom / 50% 58% no-repeat,
+    linear-gradient(148deg,#f5e4c2,#e7c991);
+  clip-path: polygon(0 0,50% 50%,100% 0,100% 100%,0 100%);
+}
+
+@media (max-width: 560px) {
+  .mandapamArtwork { width: 100%; }
+  .mandapamDetails { padding-top: clamp(104px, 21vh, 152px); }
+}
+@media (max-height: 560px) {
+  .mandapamDetails { padding-top: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mandapamSeal { transition: none; }
+}
+
+.mandapamThumb {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  color: var(--art-ink, #2a3f30);
+  background: #f4edda;
+}
+.mandapamThumb img { z-index: -1; object-fit: cover; object-position: center bottom; }
+.mandapamThumb span {
+  position: absolute;
+  inset-inline: 8%;
+  top: 27%;
+  translate: 0 -50%;
+  line-height: 1.03;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0 8px #fff7dd, 0 0 12px #fff7dd;
+}
+.mandapamThumb[data-artwork=temple] img { object-position: center 77%; }
+.mandapamThumb[data-artwork=temple] span { top: 23%; }
+.mandapamThumb[data-artwork=housewarming] img { object-position: center 89%; }
+.mandapamThumb[data-artwork=housewarming] span { top: 12%; }
+.mandapamThumb[data-artwork=birthday] span { top: 20%; }
+.mandapamThumb[data-artwork=baby] span { top: 15%; }
+
+.mandapamThumb[data-artwork=jasmine] span { inset-inline: 22% 13%; }
+.mandapamThumb[data-artwork=weekend] span { color: #681f18; top: 22%; }
+.mandapamThumb:is([data-artwork=indigo], [data-artwork=corporate]) {
+  background: #283849;
+  color: #fff3dc;
+}
+.mandapamThumb:is([data-artwork=indigo], [data-artwork=corporate]) span {
+  top: 29%;
+  text-shadow: 0 1px 4px #172536;
+}
+.mandapam[data-artwork=indigo] { background: #101a30; }
+.mandapam[data-artwork=corporate] { background: #263a48; }
+.mandapam:is([data-artwork=indigo], [data-artwork=corporate]),
+.mandapam:is([data-artwork=indigo], [data-artwork=corporate]) :is(.mandapamLabel, .mandapamDate) {
+  color: #fff3dc;
+}
+.mandapam:is([data-artwork=indigo], [data-artwork=corporate]) .mandapamArtwork {
+  background-color: #283849;
+}
+.mandapam:is([data-artwork=indigo], [data-artwork=corporate]) .mandapamSeal {
+  background: #283849;
+  box-shadow: inset 0 0 0 3px #1d2936, inset 0 0 0 4px #be9c64, 0 3px 7px #4439194f;
+}
+.mandapam[data-artwork=weekend] .mandapamSeal {
+  background: #7e3026;
+  box-shadow: inset 0 0 0 3px #63231a, inset 0 0 0 4px #be9c64, 0 3px 7px #4439194f;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mandapamEnvelope:active .mandapamSeal { transform: scale(.94); }
+}
+
+.mandapamThumb[data-artwork=garba] { background: #d46a57; color: #351725; }
+.mandapamThumb[data-artwork=garba] span { top: 19%; text-shadow: none; }
+.mandapamThumb[data-artwork=chettinad] span { top: 21%; inset-inline: 15%; }
+.mandapamThumb[data-artwork=nikah] span { top: 25%; color: #233452; }
+.mandapam[data-artwork=garba] { background: #f0d8c8; }
+.mandapam[data-artwork=garba],
+.mandapam[data-artwork=garba] :is(.mandapamLabel, .mandapamDate) { color: #351725; }
+.mandapam[data-artwork=garba] .mandapamSeal {
+  background: #6d2b45;
+  box-shadow: inset 0 0 0 3px #57213a, inset 0 0 0 4px #d2a178, 0 3px 7px #4439194f;
+}
+.mandapam[data-artwork=nikah] { background: #e7e8ee; }
+.mandapam[data-artwork=nikah],
+.mandapam[data-artwork=nikah] :is(.mandapamLabel, .mandapamDate) { color: #233452; }
+.mandapam[data-artwork=nikah] .mandapamSeal {
+  background: #37476a;
+  box-shadow: inset 0 0 0 3px #273758, inset 0 0 0 4px #aeaec9, 0 3px 7px #4439194f;
+}
+
+.mandapamThumb[data-artwork=jaipur] span { top: 52%; inset-inline: 19%; color: #673c31; }
+.mandapamThumb[data-artwork=kerala] span { top: 34%; inset-inline: 16%; color: #38482f; }
+.mandapamThumb[data-artwork=starlight] { background: #1d243c; color: #fff0cd; }
+.mandapamThumb[data-artwork=starlight] span { top: 45%; inset-inline: 18%; text-shadow: 0 1px 5px #141a2a; }
+.mandapamThumb[data-artwork=cradle] img { object-position: center top; }
+.mandapamThumb[data-artwork=cradle] span { top: 79%; inset-inline: 12%; color: #51402b; }
+
+.mandapam[data-artwork=jaipur] { --cover-details-top: 39dvh; color: #673c31; }
+.mandapam[data-artwork=kerala] { --cover-details-top: 28dvh; color: #38482f; }
+.mandapam[data-artwork=starlight] { --cover-details-top: 36dvh; background: #141a2a; color: #fff0cd; }
+.mandapam[data-artwork=cradle] { --cover-details-top: 52dvh; color: #51402b; }
+.mandapam:is([data-artwork=jaipur], [data-artwork=kerala], [data-artwork=starlight], [data-artwork=cradle]) .mandapamDetails {
+  width: min(75%, 380px);
+  padding-top: clamp(48px, var(--cover-details-top), calc(100dvh - 315px));
+}
+.mandapam:is([data-artwork=jaipur], [data-artwork=kerala], [data-artwork=starlight], [data-artwork=cradle]) .mandapamNames {
+  font-size: clamp(1.75rem, 5.5vw, 3.05rem);
+}
+.mandapam[data-artwork=starlight] .mandapamArtwork { background-color: #1d243c; }
+.mandapam[data-artwork=starlight] :is(.mandapamLabel, .mandapamDate) { color: #fff0cd; }
+
+@media (max-height: 560px) {
+  .mandapam:is([data-artwork=jaipur], [data-artwork=kerala], [data-artwork=starlight], [data-artwork=cradle]) .mandapamDetails {
+    padding-top: clamp(14px, 24dvh, calc(100dvh - 260px));
+  }
+}
+
+.mandapamThumb:is([data-artwork=anandKaraj], [data-artwork=gayeHolud], [data-artwork=marathiWedding], [data-artwork=gujaratiPithi], [data-artwork=walima], [data-artwork=goanRoce], [data-artwork=assameseBiya], [data-artwork=odiaWedding]) span {
+  inset-inline: 15%;
+  top: 31%;
+  text-shadow: none;
+}
+
+.mandapam:is([data-artwork=anandKaraj], [data-artwork=gayeHolud], [data-artwork=marathiWedding], [data-artwork=gujaratiPithi], [data-artwork=walima], [data-artwork=goanRoce], [data-artwork=assameseBiya], [data-artwork=odiaWedding]) .mandapamDetails {
+  width: min(76%, 390px);
+  padding-top: clamp(22px, 23dvh, calc(100dvh - 320px));
+}
+
+:is(.mandapam, .mandapamThumb)[data-artwork=anandKaraj] { --art-ink: #5e3027; }
+:is(.mandapam, .mandapamThumb)[data-artwork=gayeHolud] { --art-ink: #752b20; }
+:is(.mandapam, .mandapamThumb)[data-artwork=marathiWedding] { --art-ink: #562636; }
+:is(.mandapam, .mandapamThumb)[data-artwork=gujaratiPithi] { --art-ink: #7b3119; }
+:is(.mandapam, .mandapamThumb)[data-artwork=walima] { --art-ink: #f7efdf; }
+:is(.mandapam, .mandapamThumb)[data-artwork=goanRoce] { --art-ink: #334735; }
+:is(.mandapam, .mandapamThumb)[data-artwork=assameseBiya] { --art-ink: #652c22; }
+:is(.mandapam, .mandapamThumb)[data-artwork=odiaWedding] { --art-ink: #633123; }
+.mandapam[data-artwork=walima],
+.mandapamThumb[data-artwork=walima],
+.mandapam[data-artwork=walima] .mandapamArtwork { background-color: #161a34; }
+.mandapam[data-artwork=walima] { background-image: none; }
+.mandapam[data-artwork=walima] .mandapamEnvelope:focus-visible { outline-color: #f7efdf; }
+.mandapam[data-artwork=walima] .mandapamSeal {
+  background: #232c52;
+  box-shadow: inset 0 0 0 3px #232c52, inset 0 0 0 4px #a6a3b7, 0 3px 7px #221b484f;
+}
+
+.mandapamThumb:is([data-artwork=goaWeekend], [data-artwork=nextChapter], [data-artwork=silkJasmine], [data-artwork=kolamBrass], [data-artwork=bangles], [data-artwork=henna], [data-artwork=confettiBox], [data-artwork=afterDark], [data-artwork=openInvitation]) span {
+  inset-inline: 14%;
+  top: 29%;
+  text-shadow: none;
+}
+
+.mandapam:is([data-artwork=goaWeekend], [data-artwork=nextChapter], [data-artwork=silkJasmine], [data-artwork=kolamBrass], [data-artwork=bangles], [data-artwork=henna], [data-artwork=confettiBox], [data-artwork=afterDark], [data-artwork=openInvitation]) .mandapamDetails {
+  width: min(76%, 410px);
+  padding-top: clamp(27px, 22dvh, calc(100dvh - 320px));
+}
+
+:is(.mandapam, .mandapamThumb)[data-artwork=goaWeekend] { --art-ink: #17334a; }
+:is(.mandapam, .mandapamThumb)[data-artwork=nextChapter] { --art-ink: #264939; }
+:is(.mandapam, .mandapamThumb)[data-artwork=silkJasmine] { --art-ink: #6d2847; }
+:is(.mandapam, .mandapamThumb)[data-artwork=kolamBrass] { --art-ink: #6b392c; }
+:is(.mandapam, .mandapamThumb)[data-artwork=bangles] { --art-ink: #6a2d3b; }
+:is(.mandapam, .mandapamThumb)[data-artwork=henna] { --art-ink: #254735; }
+:is(.mandapam, .mandapamThumb)[data-artwork=confettiBox] { --art-ink: #253d70; }
+:is(.mandapam, .mandapamThumb)[data-artwork=afterDark] { --art-ink: #f5eafc; }
+:is(.mandapam, .mandapamThumb)[data-artwork=openInvitation] { --art-ink: #3d4934; }
+
+.mandapam[data-artwork=afterDark],
+.mandapamThumb[data-artwork=afterDark],
+.mandapam[data-artwork=afterDark] .mandapamArtwork { background-color: #171b32; }
+.mandapam[data-artwork=afterDark] { background-image: none; }
+.mandapam[data-artwork=afterDark] .mandapamEnvelope:focus-visible { outline-color: #f5eafc; }
+
+.mandapamThumb[data-artwork^="andhra-"] span {
+  inset-inline: 16%;
+  top: 33%;
+  text-shadow: none;
+}
+
+.mandapamThumb[data-artwork="andhra-kondapalli"] span { top: 20%; }
+
+.mandapam[data-artwork^="andhra-"] .mandapamDetails {
+  width: min(73%, 400px);
+  padding-top: clamp(27px, var(--andhra-cover-top, 22dvh), calc(100dvh - 320px));
+}
+
+.mandapam[data-artwork="andhra-godavari"] { --andhra-cover-top: 25dvh; }
+.mandapam[data-artwork="andhra-dharmavaram"] { --andhra-cover-top: 26dvh; }
+:is(.mandapam, .mandapamThumb)[data-artwork="andhra-godavari"] { --art-ink: #375037; }
+:is(.mandapam, .mandapamThumb)[data-artwork="andhra-budhiti"] { --art-ink: #5b421e; }
+:is(.mandapam, .mandapamThumb)[data-artwork="andhra-mangalagiri"] { --art-ink: #702c25; }
+:is(.mandapam, .mandapamThumb)[data-artwork="andhra-kondapalli"] { --art-ink: #384a2b; }
+:is(.mandapam, .mandapamThumb)[data-artwork="andhra-dharmavaram"] { --art-ink: #622327; }
+:is(.mandapam, .mandapamThumb)[data-artwork="andhra-venkatagiri"] { --art-ink: #514737; }
+
+/* All opening controls are built from the object they represent. */
+.mandapam[data-reveal-kind] .mandapamEnvelope {
+  color: var(--art-ink, #34402f);
+  font: 400 clamp(.95rem, 4.5vw, 1.2rem)/1.15 var(--inv-display), Georgia, serif;
+}
+.mandapam[data-reveal-kind] .mandapamEnvelope::before { content: none; }
+
+.mandapam[data-reveal-kind=ticket] .mandapamEnvelope {
+  display: block; width: min(79vw, 278px); aspect-ratio: 2.65; border: none; background: none; box-shadow: none;
+}
+.ticket { display: grid; grid-template-columns: minmax(0,1fr) 29%; min-height: 86px; }
+.ticketBody {
+  position: relative; display: grid; place-content: center start; gap: 5px; padding: 12px; text-align: start;
+  background: linear-gradient(90deg,#fcf0da 33%,#fcf0daf2 53%,#fcf0da55 100%), var(--mandapam-artwork) right 76% / 100% auto;
+  border: 1px solid #8897a1; border-inline-end: 0; border-radius: 5px 0 0 5px;
+  box-shadow: -4px 7px 12px #363d3c23;
+}
+.ticketStamp {
+  position: absolute; inset: auto 7px 8px auto; padding: 2px 4px; opacity: 0; border: 2px solid #376047;
+  border-radius: 2px; color: #376047; text-transform: uppercase; letter-spacing: .07em; background: #fcf0da;
+  font: 700 .55rem/1.1 var(--inv-body), system-ui, sans-serif;
+}
+.ticketBody small { font: 550 .69rem/1.2 var(--inv-body), system-ui, sans-serif; }
+.ticketStub {
+  position: relative; display: grid; place-content: center; justify-items: center; gap: 8px; align-self: stretch; padding: 5px;
+  border: 1px solid #8897a1; border-inline-start: 2px dotted #778993; background: #dde5e5; border-radius: 0 3px 3px 0;
+  font: 600 .7rem/1.15 var(--inv-body), system-ui, sans-serif;
+}
+.ticketStub > span {
+  width: 25px; height: 13px; opacity: .65;
+  background: repeating-linear-gradient(90deg,#4e6470 0 1px,transparent 1px 3px,#4e6470 3px 5px,transparent 5px 7px);
+}
+.ticketStub::before, .ticketStub::after {
+  content: ""; position: absolute; inset-inline-start: -5px; width: 8px; height: 8px; border-radius: 50%;
+  background: #eddbb6;
+}
+.ticketStub::before { top: -4px; }
+.ticketStub::after { bottom: -4px; }
+
+.mandapam[data-reveal-kind=scroll] .mandapamEnvelope {
+  aspect-ratio: 2.65; border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+.scrollSheet {
+  position: absolute; inset: 0 6% auto; height: 153px; display: grid; place-content: center; padding: 12px;
+  clip-path: inset(0 0 72%);
+  border: 1px solid #aa8760; background: linear-gradient(#f1dfba,#fff4d8 24%,#fcf0d6 80%,#e4c996);
+  outline: 1px solid #ba986b; outline-offset: -5px;
+  box-shadow: 0 6px 14px #5d432329; transform-origin: center top;
+}
+.scrollHint { position: absolute; inset: 11px 6px auto; font-size: .83rem; }
+.scrollMessage { display: grid; gap: 5px; opacity: 0; border-block: 1px solid #ba986b; padding-block: 8px; }
+.scrollMessage strong { font-weight: 600; }
+.scrollMessage > small { font: 500 .7rem/1.2 var(--inv-body), system-ui, sans-serif; }
+.scrollRoll {
+  position: absolute; z-index: 1; inset: 39px 0 auto; height: 17px; border-radius: 4px;
+  background: linear-gradient(#a47e51,#f8e6b9 32%,#d1b189 62%,#8b693f);
+  border-inline: 9px double #725331;
+}
+
+.mandapam[data-reveal-kind=lamp] .mandapamArtwork {
+  width: min(100%, calc((100dvh - var(--toolbar-height, 0px)) * .6667));
+  background-position: center bottom;
+}
+.mandapam[data-reveal-kind=lamp] .mandapamDetails { padding-block-start: clamp(44px,22dvh,145px); }
+/* The lamp itself is the button: the caption sits just above it, and the tap lands on it. */
+.mandapam[data-reveal-kind=lamp] .mandapamEnvelope {
+  position: absolute; inset: auto auto 2%; left: 50%; translate: -50% 0;
+  width: min(52vw, 192px); height: 30%; aspect-ratio: auto; margin: 0;
+  display: grid; align-content: start; justify-items: center;
+  padding: 0; border: 0; background: none; box-shadow: none;
+}
+.lampCaption {
+  position: relative; padding: 7px 12px; background: #fff4d9; border: 1px solid #d3ad68;
+  border-radius: 4px; box-shadow: 0 4px 10px #64441c17;
+}
+.lampShade {
+  position: absolute; inset: 0; opacity: .53; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 83%,#3c231738,#52312142 28%,#33221c 85%);
+}
+.lampHalo {
+  position: absolute; inset: auto auto 5% 50%; width: 37%; aspect-ratio: 1;
+  translate: -50% 0; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: radial-gradient(circle,#fff2ae96 1%,#ffbb4266 37%,#ffd87900 68%);
+  mix-blend-mode: screen;
+}
+:is(.lampFlameLeft, .lampFlameCenter, .lampFlameRight) {
+  position: absolute; bottom: 13.8%; left: 50%; width: clamp(5px, 1.24dvh, 12px);
+  height: clamp(9px, 2.6dvh, 25px); translate: -50% 0; border-radius: 65% 40% 54% 50% / 82% 70% 36% 29%;
+  opacity: 0; transform-origin: center bottom; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 74%, #fff9d9 7%, #ffd34e 56%, #ed701c 85%);
+  box-shadow: 0 0 9px #ffc263, 0 0 17px #ffd0798c;
+}
+.lampFlameLeft { margin-left: -4.05dvh; }
+.lampFlameRight { margin-left: 4.05dvh; }
+.lampFlameCenter { bottom: 13.45%; }
+
+.mandapam[data-reveal-kind=gift] .mandapamArtwork {
+  background-image: linear-gradient(transparent 49%, #fff0d3 76%), var(--mandapam-artwork);
+}
+.mandapam[data-reveal-kind=gift] .mandapamEnvelope {
+  width: min(65vw, 220px); aspect-ratio: auto; margin-top: clamp(28px,5vh,44px);
+  gap: 10px; border: 0; background: none; box-shadow: none;
+}
+.giftNote { font: 650 .78rem/1.2 var(--inv-body), system-ui, sans-serif; }
+
+/* The opening over a painted scene: names, a wax seal and the hint, on the scene itself. */
+.paintedOpening {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 22px;
+  min-height: 100%;
+  width: min(calc(100% - 48px), 420px);
+  padding-block: 18vh 12vh;
+  text-align: center;
+}
+.paintedSeal {
+  display: grid;
+  place-items: center;
+  width: 74px;
+  aspect-ratio: 1;
+  border-radius: 48% 52% 49% 51%;
+  color: #ffe9c9;
+  background: radial-gradient(ellipse at 38% 28%, #a4343e, #6b1c23 72%);
+  box-shadow: inset 1px 2px 3px #ffd4c055, inset 0 0 0 5px #5c161c, inset 0 0 0 6px #c58b5e, 0 6px 16px #5a1d1a55;
+  font: 500 1.05rem/1 var(--inv-display), Georgia, serif;
+  cursor: pointer;
+  animation: sealBreath 2.8s ease-in-out infinite;
+}
+@keyframes sealBreath { 50% { box-shadow: inset 1px 2px 3px #ffd4c055, inset 0 0 0 5px #5c161c, inset 0 0 0 6px #c58b5e, 0 8px 24px #9c3b2a66; } }
+@media (prefers-reduced-motion: reduce) { .paintedSeal { animation: none; } }
+.mandapam[data-opening=true] .paintedSeal { animation: none; }
+
+/* Animated pieces inside the openings (Noto emoji, see LottieArt). */
+.fill { display: block; width: 100%; height: 100%; }
+/* An airplane cruising in the sky over the travel ticket; it takes off as the stub tears. */
+.ticketPlane {
+  position: absolute; top: 15%; right: 9%; width: clamp(64px, 19vw, 96px); aspect-ratio: 1;
+  transform-origin: 50% 50%;
+}
+/* Warm light flooding the scene as the lamp is lit. */
+.lampWash {
+  position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  background: radial-gradient(ellipse 75% 50% at 50% 84%, #ffe7a8 0%, #ffcb6b80 38%, transparent 78%);
+  mix-blend-mode: screen;
+}
+/* A sealed love letter: tapped, it opens and hearts fly out. */
+.mandapam[data-reveal-kind=letter] .mandapamEnvelope {
+  display: grid; justify-items: center; gap: 8px; width: min(62vw, 220px); aspect-ratio: auto;
+  margin-top: clamp(20px, 4vh, 40px); border: 0; background: none; box-shadow: none;
+}
+.loveLetter { display: block; width: min(52vw, 190px); aspect-ratio: 1; }
+.letterCaption { font: 650 .8rem/1.2 var(--inv-body), system-ui, sans-serif; }
+
+/* ---- While an opening waits for its tap: each object moves, asking to be opened ----
+   These use the separate translate / rotate / scale properties, so they never fight the tap's
+   own animation (which drives transform), and they stop the moment the guest taps. */
+@media (prefers-reduced-motion: no-preference) {
+  .mandapam:not([data-opening=true]):not([data-reveal-kind]) .mandapamSeal { animation: idleSeal 2.8s ease-in-out infinite; }
+  .mandapam:not([data-opening=true]) .ticketStub { transform-origin: 0 50%; animation: idleTug 2.8s ease-in-out infinite; }
+  .mandapam:not([data-opening=true]) .lampCaption { animation: idleFloat 3s ease-in-out infinite; }
+  .mandapam:not([data-opening=true]) .lampHalo { animation: idleWick 2.6s ease-in-out infinite; }
+  .mandapam:not([data-opening=true]) .scrollRoll { animation: idleBob 2.6s ease-in-out infinite; }
+  .mandapam:not([data-opening=true]) .loveLetter { animation: idleJiggle 2.8s ease-in-out infinite; }
+}
+@keyframes idleFloat { 50% { translate: 0 -7px; } }
+@keyframes idleBob { 50% { translate: 0 4px; } }
+@keyframes idleJiggle {
+  0%, 70%, 100% { rotate: 0deg; scale: 1; }
+  76% { rotate: -5deg; scale: 1.05; }
+  82% { rotate: 4deg; scale: 1.05; }
+  88% { rotate: -2.5deg; scale: 1.02; }
+  94% { rotate: 1deg; scale: 1; }
+}
+@keyframes idleTug {
+  0%, 72%, 100% { rotate: 0deg; }
+  78% { rotate: 5deg; }
+  84% { rotate: -2deg; }
+  90% { rotate: 3deg; }
+  95% { rotate: 0deg; }
+}
+/* The wax seal glows, then jiggles, asking to be broken. */
+@keyframes idleSeal {
+  0%, 100% { rotate: 0deg; scale: 1; filter: none; }
+  40% { filter: drop-shadow(0 0 8px #f3c96bcc) brightness(1.1); }
+  66% { rotate: 0deg; scale: 1.04; filter: drop-shadow(0 0 8px #f3c96bcc) brightness(1.1); }
+  72% { rotate: -9deg; scale: 1.12; }
+  78% { rotate: 8deg; scale: 1.12; }
+  84% { rotate: -5deg; scale: 1.06; }
+  90% { rotate: 2deg; scale: 1.02; }
+}
+/* Before it is lit, a faint warmth gathers around the wicks, as if waiting for the flame. */
+@keyframes idleWick { 0%, 100% { opacity: 0; } 50% { opacity: .22; } }
+/* A closed lotus bud on the water: it sways while it waits, and blooms on the tap. */
+.mandapam[data-reveal-kind=lotus] .mandapamEnvelope {
+  display: grid; justify-items: center; gap: 6px; width: min(62vw, 220px); aspect-ratio: auto;
+  margin-top: clamp(16px, 3vh, 34px); border: 0; background: none; box-shadow: none;
+}
+.lotusBud { display: block; width: min(50vw, 180px); aspect-ratio: 1; transform-origin: 50% 85%; }
+.lotusCaption { font: 650 .8rem/1.2 var(--inv-body), system-ui, sans-serif; }
+@media (prefers-reduced-motion: no-preference) {
+  .mandapam:not([data-opening=true]) .lotusBud { animation: idleSway 3s ease-in-out infinite; }
+}
+@keyframes idleSway { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; scale: 1.03; } }

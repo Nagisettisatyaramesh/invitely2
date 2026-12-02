@@ -1,0 +1,332 @@
+.invitation {
+  --paper-panel: color-mix(in srgb, var(--inv-bg) 75%, #fff8e9);
+  --line-panel: color-mix(in srgb, var(--inv-ink) 21%, var(--inv-bg));
+  --panel-accent: color-mix(in srgb, var(--inv-accent) 18%, var(--paper-panel));
+}
+
+.invitation .hero {
+  position: relative;
+  isolation: isolate;
+  gap: clamp(15px, 3vw, 24px);
+  margin-block: clamp(18px, 4vw, 40px) clamp(40px, 7vw, 76px);
+  width: calc(100% - 24px);
+  padding: clamp(36px, 7vw, 76px) clamp(14px, 4vw, 42px) clamp(122px, 22vw, 198px);
+  overflow: hidden;
+  border: 1px solid var(--line-panel);
+  border-radius: 9px;
+  outline: 1px solid color-mix(in srgb, var(--line-panel) 70%, transparent);
+  outline-offset: -7px;
+  background: var(--paper-panel);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: clamp(106px, 18vw, 170px);
+  background: var(--mandapam-artwork) center bottom / min(100%, 650px) auto no-repeat;
+  mask-image: linear-gradient(transparent, black 34%);
+  pointer-events: none;
+}
+
+.hero h1 {
+  font-style: normal;
+  letter-spacing: -.055em;
+  line-height: .98;
+  font-size: clamp(3rem, 8.3vw, 6.5rem);
+  overflow-wrap: anywhere;
+}
+.hero h1:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
+.hero > :global(.eyebrow) { color: var(--inv-ink-dim); }
+
+.dateLine { display: grid; gap: 3px; color: var(--inv-ink); }
+.dateLine p:first-child { font-family: var(--inv-display); font-size: clamp(1.25rem, 3vw, 1.7rem); }
+.dateLine p:last-child { color: var(--inv-ink-dim); font-size: .91rem; }
+
+.family {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  width: min(100%, 560px);
+  gap: 12px 20px;
+  padding: 13px 0;
+  border-block: 1px solid var(--line-panel);
+}
+.family dt { color: var(--inv-ink-dim); font-size: .75rem; }
+.family dd { font-family: var(--inv-display); font-size: clamp(1.12rem, 3vw, 1.46rem); }
+
+/* Section links read as quiet links; the reply is the one action, a rounded button set apart.
+   The section in view carries a fine underline (aria-current). */
+.jumpLinks { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px 18px; }
+.jumpLinks > span { display: inline-flex; gap: 4px; }
+.jumpLinks a {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  padding-inline: 10px;
+  font-size: .9rem;
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 6px;
+  transition: text-decoration-color .2s ease;
+}
+.jumpLinks > a { padding-inline: 20px; border-radius: 99px; color: var(--inv-bg); background: var(--inv-ink); text-decoration: none; }
+.jumpLinks > span a:is(:hover, [aria-current]) { text-decoration-color: currentColor; }
+.jumpLinks a:focus-visible { outline: 2px solid var(--inv-ink); outline-offset: 3px; }
+
+.invitation :is([id="story"], [id="schedule"], [id="venue"], [id="rsvp"]) {
+  padding-bottom: clamp(52px, 9vw, 92px);
+}
+.invitation .scheduleHeading { margin-bottom: clamp(15px, 3vw, 28px); align-items: baseline; gap: 8px 16px; }
+.invitation .scheduleHeading h2, .venueInfo h2, .rsvpIntro h2 { font-style: normal; line-height: 1.08; text-wrap: balance; }
+.schedule { display: grid; gap: 0; border-top: 1px solid var(--line-panel); }
+.event {
+  display: grid;
+  grid-template-columns: minmax(205px, .85fr) minmax(0, 1.15fr);
+  gap: 14px clamp(16px, 3vw, 42px);
+  min-width: 0;
+  padding: clamp(22px, 3vw, 32px) clamp(4px, 1vw, 12px);
+  border-bottom: 1px solid var(--line-panel);
+  background: transparent;
+}
+.eventHeading { display: grid; align-content: start; justify-items: start; align-self: start; gap: 5px; }
+.eventHeading > span:first-child { width: 37px; height: 37px; background: var(--panel-accent); margin-bottom: 4px; }
+.eventHeading h3 { text-wrap: balance; }
+.eventHeading > :global(.label) { color: var(--inv-ink-dim); font-size: .8rem; }
+.eventHeading > :global(.tnum) { font-size: .92rem; }
+.eventDetails:empty { display: none; }
+.eventDetails { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 14px 18px; }
+.eventTile { min-width: 0; gap: 7px; }
+.eventTile > div > p { color: var(--inv-ink-dim); }
+/* Details every ceremony shares, set once above the cards in the same paper panel. */
+.sharedDetails {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 14px 28px;
+  margin-bottom: 13px;
+  padding: clamp(14px, 2vw, 20px) clamp(16px, 3vw, 30px);
+  border: 1px solid var(--line-panel);
+  border-radius: 7px;
+  background: var(--paper-panel);
+}
+.eventTile > div > div { overflow-wrap: anywhere; font-size: .96rem; }
+.eventContact { display: grid; gap: 2px; }
+.eventContact > span[dir] { unicode-bidi: isolate; }
+.eventMedia, .eventMapLink { grid-column: 1 / -1; }
+.eventMapLink { width: fit-content; font-size: .87rem; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.eventNote { color: var(--inv-ink-dim); font-size: .92rem; line-height: 1.55; grid-column: 1 / -1; }
+.calendarLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  border-top: 1px solid var(--line-panel);
+  padding-top: 5px;
+  grid-column: 1 / -1;
+}
+.calendarLinks a {
+  min-height: 40px;
+  padding: 2px 0;
+  font-size: .82rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--inv-ink);
+}
+.calendarLinks a:first-child { font-weight: 650; }
+.calendarLinks a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.venueCard, .rsvpCard {
+  display: grid;
+  align-items: start;
+  gap: clamp(18px, 4vw, 45px);
+  padding: clamp(16px, 4vw, 42px);
+  border: 1px solid var(--line-panel);
+  border-radius: 9px;
+  background: var(--paper-panel);
+}
+.venueCard:has(.venueMap) { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; }
+.venueInfo, .rsvpIntro { display: grid; justify-items: start; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.venueMap { overflow: hidden; border: 1px solid var(--line-panel); border-radius: 7px; }
+.mapFrame { display: block; width: 100%; height: clamp(235px, 34vw, 345px); border: 0; }
+.venueNotes { display: grid; gap: 12px; grid-column: 1 / -1; }
+.rsvpCard {
+  max-width: 860px;
+  margin-inline: auto;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.rsvpIntro {
+  gap: 8px;
+  padding: clamp(18px, 3vw, 31px);
+  border-bottom: 1px solid var(--line-panel);
+  background: var(--panel-accent);
+}
+.invitation .rsvpIntro :global(.label) { color: var(--inv-ink); font-weight: 650; }
+.rsvpIntro h2 { font-size: clamp(1.9rem, 4vw, 3rem); }
+.rsvpIntro > p:last-child { font-size: .93rem; }
+.rsvpBody { padding: clamp(17px, 3vw, 32px); }
+.rsvpBody { min-width: 0; }
+/* One field style for every form on the invitation: the reply and the wish book. */
+.invitation :is(.rsvpBody, [id="wishes"]) :is(input, textarea) {
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid var(--line-panel);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--paper-panel) 94%, var(--inv-ink));
+}
+.invitation :is(.rsvpBody, [id="wishes"]) :is(input, textarea):focus {
+  border-color: var(--inv-accent-deep);
+  outline: 2px solid var(--inv-accent-deep);
+  outline-offset: 2px;
+}
+.replyForm, .replyEvents, .replyComplete { display: grid; gap: 16px; }
+.replyForm :global(.label) { color: var(--inv-ink); font-size: .85rem; font-weight: 650; letter-spacing: 0; text-transform: none; }
+/* Accept and decline side by side while both fit on one line each; stacked on narrow phones. */
+.replyChoice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr)); gap: 8px; }
+.replyChoice :global(.chip) { white-space: nowrap; }
+.replyEvent { display: grid; min-width: 0; gap: 12px; padding: clamp(11px, 2vw, 17px); border: 1px solid var(--line-panel); border-radius: 8px; }
+.replyEventHeader { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; }
+.replyEventHeader > p { min-width: 0; overflow-wrap: anywhere; }
+.replyEventChoice { display: flex; flex-wrap: wrap; gap: 5px; }
+.replyForm :global(.chip) { border-color: var(--line-panel); }
+.replyForm :global(.chip svg) { display: block; }
+.replyForm :is(.replyChoice, .replyEventChoice) :global(.chip) {
+  height: auto;
+  min-height: 44px;
+  padding: 7px 10px;
+  border-color: var(--line-panel);
+  line-height: 1.25;
+  font-size: .85rem;
+  font-weight: 600;
+}
+.replyForm :is(.replyChoice, .replyEventChoice) :global(.chip[aria-pressed=true]) {
+  color: var(--inv-ink);
+  background: var(--panel-accent);
+  border-color: var(--inv-ink-dim);
+  box-shadow: inset 0 0 0 1px var(--inv-ink-dim);
+}
+.replyActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+/* The reply and the wish book share one main button and one card style. */
+.invitation [id="wishes"] :global(.btn),
+.replyActions :global(.btn) {
+  min-height: 46px;
+  padding: 9px 16px;
+  border-radius: 6px;
+  background: var(--inv-ink);
+  border-color: var(--inv-ink);
+  color: var(--inv-bg);
+  font: 650 .9rem/1.2 var(--inv-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.invitation [id="wishes"] li:global(.hairline) {
+  border: 1px solid var(--line-panel);
+  border-radius: 7px;
+  background: var(--paper-panel);
+}
+.replyComplete { justify-items: start; }
+.replyCheck { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--panel-accent); }
+@media (max-width: 480px) {
+  .replyActions :global(.btn) { width: 100%; }
+}
+
+@media (max-width: 720px) {
+  .event, .venueCard:has(.venueMap) { grid-template-columns: minmax(0, 1fr); }
+  .eventDetails { padding-top: 12px; border-top: 1px solid var(--line-panel); }
+}
+@media (max-width: 380px) {
+  .eventDetails { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .family { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Side by side like a printed card, at a size where "& Sudhakar Reddy" fits one line. */
+  .family dd { font-size: 1.02rem; line-height: 1.3; text-wrap: balance; }
+  .invitation [id="rsvp"] { padding-inline: 12px; }
+}
+
+.mobileLinks { display: none; }
+
+@media (max-width: 680px) {
+  .previewNavigation { overflow-x: clip; }
+  .previewNavigation .jumpLinks { display: none; }
+  .mobileLinks {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    position: sticky;
+    top: var(--toolbar-height, 0px);
+    z-index: 34;
+    min-height: 48px;
+    padding: 2px 8px;
+    border-bottom: 1px solid var(--line-panel);
+    background: var(--inv-bg);
+  }
+  .mobileLinks > span { display: inline-flex; margin-inline-start: -10px; }
+  .mobileLinks a {
+    display: inline-grid;
+    place-items: center;
+    min-height: 44px;
+    padding-inline: 10px;
+    font-size: .86rem;
+    font-weight: 550;
+    text-align: center;
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 6px;
+    transition: text-decoration-color .2s ease;
+  }
+  .mobileLinks > span a[aria-current] { text-decoration-color: currentColor; }
+  .mobileLinks > :global(.music-toggle) { order: 2; margin-inline-start: auto; }
+  .mobileLinks > a { order: 3; min-height: 38px; padding-inline: 18px; border-radius: 99px; color: var(--inv-bg); background: var(--inv-ink); text-decoration: none; }
+  .mobileLinks a:focus-visible { outline: 2px solid var(--inv-ink); outline-offset: 2px; }
+  .replyEventHeader { flex-direction: column; align-items: stretch; }
+  .eventHeading { grid-template-columns: 37px minmax(0, 1fr); column-gap: 12px; }
+  .eventHeading > span:first-child { grid-row: span 3; margin-bottom: 0; }
+  .eventHeading > :not(span:first-child) { grid-column: 2; }
+  .previewNavigation :is([id="schedule"], [id="venue"], [id="rsvp"]) {
+    scroll-margin-top: var(--toolbar-height, 0px);
+  }
+}
+
+.invitation[data-font-pair="schola-geist"] { font-weight: 400; }
+.invitation[data-font-pair="schola-geist"] .hero h1 {
+  font-size: clamp(2.65rem, 7vw, 6rem);
+  letter-spacing: -.045em;
+  line-height: 1.06;
+}
+.invitation[data-font-pair="schola-geist"] .hero :global(.eyebrow) {
+  font-size: .76rem;
+  letter-spacing: .10em;
+  font-weight: 550;
+}
+.invitation[data-font-pair="schola-geist"] .eventHeading h3 { font-size: clamp(1.26rem, 2.1vw, 1.72rem); letter-spacing: -.025em; text-wrap: pretty; }
+.invitation[data-font-pair="schola-geist"] .rsvpIntro h2 { font-size: clamp(1.6rem, 3vw, 2.45rem); text-wrap: pretty; letter-spacing: -.03em; }
+.invitation[data-font-pair="schola-geist"] .replyEventHeader :global(.display) { font-size: clamp(1.03rem, 1.65vw, 1.26rem); letter-spacing: -.018em; }
+
+.languageSwitch { position: relative; z-index: 7; display: flex; justify-content: center; gap: 4px; padding: 10px 10px 0; }
+.languageSwitch button { min-height: 42px; padding: 6px 12px; border-radius: 99px; border: 1px solid currentColor; color: var(--inv-ink); cursor: pointer; }
+.languageSwitch button[aria-pressed=true] { color: var(--inv-bg); background: var(--inv-ink); }
+
+.invitation[data-font-pair="geist"] { font-weight: 400; }
+.invitation[data-font-pair="geist"] .hero h1 {
+  font-size: clamp(1.75rem, 6.6vw, 4.25rem);
+  font-weight: 720;
+  line-height: 1.03;
+  letter-spacing: -.055em;
+}
+.invitation[data-font-pair="geist"] .hero :global(.eyebrow) { font-weight: 650; letter-spacing: .12em; }
+.invitation[data-font-pair="geist"] .hero [data-edit="headline"] { font-size: clamp(.93rem, 2.4vw, 1.17rem); text-wrap: balance; }
+.invitation[data-font-pair="geist"] .hero :global(.rise-4) > :global(.display) { font-size: clamp(.91rem, 2.5vw, 1.18rem); font-weight: 650; }
+.invitation[data-font-pair="geist"] .hero :global(.rise-4) > :global(.accent) { text-transform: none; letter-spacing: 0; color: var(--inv-ink-dim); }
+
+@media (max-width: 360px) {
+  .mobileLinks { gap: 4px; padding-inline: 5px; }
+  .mobileLinks > span { min-width: 0; margin-inline-start: 0; }
+  .mobileLinks > span a { min-width: 0; padding-inline: 4px; font-size: .74rem; line-height: 1.18; overflow-wrap: anywhere; }
+  .mobileLinks > :global(.music-toggle) { width: 40px; height: 44px; }
+  .mobileLinks > a { flex: none; min-height: 44px; padding-inline: 10px; font-size: .74rem; }
+  .hero [role="timer"] { gap: 5px; }
+  .hero [role="timer"] > div > span:first-child { font-size: clamp(1.15rem, 6vw, 1.5rem); }
+  .hero [role="timer"] > div > span:last-child { letter-spacing: .02em; }
+}

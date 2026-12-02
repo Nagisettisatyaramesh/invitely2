@@ -1,0 +1,48 @@
+# Invitely on one server. Caddy gets and renews HTTPS certificates by itself.
+{
+	email {$ACME_EMAIL}
+	# Certificates for invitation subdomains are issued on first visit, and only after the
+	# backend confirms the subdomain belongs to an invitation.
+	on_demand_tls {
+		ask http://backend:8080/api/v1/invitely/domain-check
+	}
+}
+
+(invitely) {
+	encode zstd gzip
+
+	# The API goes straight to Go, with the visitor's address for rate limiting.
+	handle /api/v1/* {
+		reverse_proxy backend:8080 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	handle {
+		reverse_proxy web:3000 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		# Other sites may not show these pages in a frame (clickjacking). "?" sets it only
+		# when the app has not, so uploaded files keep their stricter default-src 'none'.
+		?Content-Security-Policy "frame-ancestors 'self'"
+		Permissions-Policy "camera=(self), microphone=(self), geolocation=()"
+		-Server
+	}
+}
+
+{$DOMAIN}, www.{$DOMAIN} {
+	import invitely
+}
+
+*.{$DOMAIN} {
+	tls {
+		on_demand
+	}
+	import invitely
+}

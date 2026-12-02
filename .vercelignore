@@ -1,0 +1,20 @@
+# Vercel hosts only the Next.js frontend. Never upload the Go backend, its database,
+# deployment secrets, environment files or local build output.
+/backend/
+/deploy/
+.env*
+!.env.example
+node_modules
+.next
+.next-dev
+.netlify
+test-results
+scripts/e2e/
+*.tsbuildinfo
+*.db
+*.db-shm
+*.db-wal
+/invitationstudio 1/
+/invitationstudio 1.zip
+/invitation-studio-platform-v2/
+/invitation-studio-platform-v2.zip

@@ -1,0 +1,113 @@
+# Invitely in production: Caddy (HTTPS) -> Next.js web app and Go API, SQLite on a volume.
+# Usage: cp deploy/.env.example deploy/.env, fill it in, then
+#   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+name: invitely
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [web, backend]
+
+  web:
+    build:
+      context: ..
+      args:
+        NEXT_PUBLIC_APP_URL: https://${DOMAIN}
+        NEXT_PUBLIC_ROOT_DOMAIN: ${DOMAIN}
+        NEXT_PUBLIC_APP_NAME: ${APP_NAME:-Invitely}
+        NEXT_PUBLIC_CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: http://backend:8080
+      # Keep Node's heap well inside the container limit, so it collects garbage instead of
+      # being killed for running out of memory.
+      NODE_OPTIONS: --max-old-space-size=512
+    depends_on: [backend]
+    deploy:
+      resources:
+        limits: { memory: 768M }
+
+  backend:
+    build: ../backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      ENV: production
+      PORT: "8080"
+      BASE_URL: https://${DOMAIN}
+      INSTANCE_NAME: ${APP_NAME:-Invitely}
+      DEFAULT_RETENTION_DAYS: "3650"
+      # Caddy and the web app reach the API over this private network (see networks below).
+      TRUSTED_PROXIES: 172.28.0.0/16
+    volumes:
+      - invitely-data:/data
+    deploy:
+      resources:
+        limits: { memory: 256M }
+
+  # A consistent copy of the database every night, kept for 14 days. Copy /backups off the
+  # server too (for example with rclone to object storage).
+  backup:
+    image: alpine:3.22
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        apk add --no-cache sqlite >/dev/null
+        while true; do
+          stamp=$$(date +%Y%m%d-%H%M)
+          sqlite3 /data/invitely.db ".backup /backups/invitely-$$stamp.db" && gzip -f /backups/invitely-$$stamp.db
+          tar -czf /backups/uploads-$$stamp.tar.gz -C /data uploads 2>/dev/null
+          find /backups -type f -mtime +14 -delete
+          sleep 86400
+        done
+    volumes:
+      - invitely-data:/data:ro
+      - ./backups:/backups
+    depends_on: [backend]
+
+  # Optional continuous backup of the database to S3-compatible storage (see deploy/litestream.yml
+  # and "Continuous backup" in docs/DEPLOY.md). Turn it on with COMPOSE_PROFILES=litestream.
+  litestream:
+    image: litestream/litestream:0.3.13
+    profiles: [litestream]
+    restart: unless-stopped
+    command: replicate
+    user: "10001:10001"
+    environment:
+      LITESTREAM_BUCKET: ${LITESTREAM_BUCKET:-}
+      LITESTREAM_ENDPOINT: ${LITESTREAM_ENDPOINT:-}
+      LITESTREAM_REGION: ${LITESTREAM_REGION:-auto}
+      LITESTREAM_ACCESS_KEY_ID: ${LITESTREAM_ACCESS_KEY_ID:-}
+      LITESTREAM_SECRET_ACCESS_KEY: ${LITESTREAM_SECRET_ACCESS_KEY:-}
+    volumes:
+      - invitely-data:/data
+      - ./litestream.yml:/etc/litestream.yml:ro
+    depends_on: [backend]
+    deploy:
+      resources:
+        limits: { memory: 128M }
+
+# A fixed private subnet, so TRUSTED_PROXIES above always matches Caddy and the web app.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+
+volumes:
+  invitely-data:
+  caddy-data:
+  caddy-config:

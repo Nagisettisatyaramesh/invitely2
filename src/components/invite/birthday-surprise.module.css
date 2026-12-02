@@ -1,0 +1,93 @@
+.page { min-height: 100dvh; display: grid; place-items: center; padding: 12px; background: #f4ebd9; color: #2d383d; }
+.paper {
+  width: min(100%, 520px); min-height: min(610px, calc(100dvh - 24px)); display: grid; align-content: center;
+  position: relative; isolation: isolate; overflow: hidden; padding: clamp(22px, 5vw, 48px);
+  border-radius: 10px; border: 1px solid #e0c7a5; box-shadow: 0 17px 42px -34px #2b1c15;
+  background: linear-gradient(#fff6e300 0 12%, #fff8e9ed 24% 73%, #fff6e300 97%), #fbf1df var(--surprise-art) center / cover no-repeat;
+}
+.content { display: grid; justify-items: center; gap: 14px; text-align: center; margin-block: 18px 32px; animation: paperIn .32s ease-out backwards; }
+@keyframes paperIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.content h1 { font-family: "TeX Gyre Schola", Georgia, serif; font-size: clamp(1.85rem, 6vw, 3.3rem); text-wrap: balance; line-height: 1.08; }
+.content h1:focus { outline: none; }
+.eyebrow { color: #733b35; font-size: .92rem; }
+.paper[data-stage=gift] {
+  min-height: max(442px, min(750px, calc(100dvh - 24px))); align-content: start;
+  background-image: linear-gradient(#fff6e300 0 12%, #fff8e9e3 30%, #fff3df 89%), var(--surprise-art);
+  background-position: center top;
+}
+.paper[data-stage=gift] .content { margin-block: clamp(108px, 22dvh, 156px) 16px; gap: 10px; }
+.gift {
+  display: grid; justify-items: center; align-items: center; gap: 13px; position: relative;
+  justify-self: center; width: min(100%, 210px); padding: 13px 6px;
+  color: #713e49; font-weight: 650; font-size: .88rem; cursor: pointer; border-radius: 6px;
+}
+.letterEnvelope {
+  display: block; position: relative; width: 100%; aspect-ratio: 1.75;
+  border: 1px solid #b59472; border-radius: 4px; background: #e6c7a3;
+  box-shadow: 0 9px 18px #74503f3b; perspective: 700px; isolation: isolate;
+}
+.letterInsert, .letterPocket, .letterFlap { position: absolute; }
+.letterInsert {
+  z-index: 2;
+  inset: 10% 9% 8%; display: grid; place-content: center; gap: 4px; border: 1px solid #c7a880; border-radius: 3px;
+  background: linear-gradient(#fff7e7a8,#fff7e7e4), var(--surprise-art) center top / cover;
+  outline: 1px solid #c7a880; outline-offset: -5px; box-shadow: 0 4px 9px #54332629;
+  font: 500 1.12rem/1.2 "TeX Gyre Schola", Georgia, serif;
+}
+.letterInsert > span { font: 600 .67rem/1.1 Geist, system-ui, sans-serif; }
+.letterPocket { z-index: 3; inset: 0; background:
+  linear-gradient(32deg,transparent 49%,#aa785344 50%,transparent 51%) left bottom / 50% 60% no-repeat,
+  linear-gradient(-32deg,transparent 49%,#aa785344 50%,transparent 51%) right bottom / 50% 60% no-repeat,
+  linear-gradient(#f5dfc0,#dcb58a); clip-path: polygon(0 0,50% 53%,100% 0,100% 100%,0 100%); }
+.letterFlap {
+  z-index: 4;
+  inset: 0 0 33%; background: linear-gradient(#ffeed3, #dabc97);
+  transform-origin: top; clip-path: polygon(0 0,100% 0,50% 100%);
+}
+.ribbonLeft, .ribbonRight {
+  z-index: 5;
+  position: absolute; width: 50%; height: 7px; top: 49%;
+  background: linear-gradient(180deg, #b86d69, #8e4748 60%, #723539);
+}
+.ribbonLeft { left: 0; }
+.ribbonRight { right: 0; }
+.ribbonLeft::after, .ribbonRight::after {
+  content: ""; position: absolute; bottom: 7px; height: 19px; width: 32%;
+  border: 4px solid #a45356; border-radius: 60% 68% 11% 64%;
+}
+.ribbonLeft::after { right: 0; transform: rotate(23deg); transform-origin: right bottom; }
+.ribbonRight::after { left: 0; transform: scaleX(-1) rotate(23deg); transform-origin: center bottom; }
+.action { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 7px 13px; border-radius: 6px; color: #fffaf2; background: #743d34; cursor: pointer; }
+.textButton, .music { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 3px 7px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+/* Top right, clear of the envelope painted at the foot of the page. */
+.music { position: absolute; z-index: 2; top: 12px; right: 12px; min-height: 38px; border: 1px solid #d8c6ab; border-radius: 99px; padding: 3px 11px; background: #fff9edee; text-decoration: none; font-size: .82rem; }
+/* The birthday cake, lit; the guest taps it to blow the candles out. */
+.cake { display: block; width: min(58vw, 220px); aspect-ratio: 1; margin: 2px auto 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.cake[aria-pressed=true] { cursor: default; }
+.cakeArt { display: block; width: 100%; height: 100%; }
+.note { color: #514640; }
+.letter { text-align: start; white-space: pre-wrap; overflow-wrap: anywhere; padding: 15px; background: #fff9ec; border: 1px solid #dbc7aa; line-height: 1.65; width: 100%; }
+.photos { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 5px; }
+@media (prefers-reduced-motion: reduce) {
+  .content { animation: none; }
+}
+
+/* The ribboned gift jiggles while it waits to be opened. */
+@media (prefers-reduced-motion: no-preference) {
+  .paper[data-stage=gift] .gift:not(:disabled) .letterEnvelope { animation: giftJiggle 2.8s ease-in-out infinite; }
+}
+@keyframes giftJiggle {
+  0%, 70%, 100% { rotate: 0deg; scale: 1; }
+  76% { rotate: -3.5deg; scale: 1.04; }
+  82% { rotate: 3deg; scale: 1.04; }
+  88% { rotate: -1.5deg; scale: 1.01; }
+  94% { rotate: .5deg; scale: 1; }
+}
+
+/* On a phone the paper is the whole screen, as an invitation should be, not a card in it. */
+@media (max-width: 560px) {
+  .page { padding: 0; }
+  .paper { width: 100%; min-height: 100dvh; border: 0; border-radius: 0; box-shadow: none; }
+  .paper[data-stage=gift] { min-height: 100dvh; }
+}

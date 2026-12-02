@@ -1,0 +1,16 @@
+# Continuous backup of the database: every change is copied to S3-compatible storage
+# (Cloudflare R2, Backblaze B2, AWS S3, ...) within seconds. Values come from deploy/.env.
+# Uploaded photos and music are not in the database; the nightly backup service copies those.
+dbs:
+  - path: /data/invitely.db
+    replicas:
+      - type: s3
+        bucket: ${LITESTREAM_BUCKET}
+        path: invitely
+        endpoint: ${LITESTREAM_ENDPOINT}
+        region: ${LITESTREAM_REGION}
+        access-key-id: ${LITESTREAM_ACCESS_KEY_ID}
+        secret-access-key: ${LITESTREAM_SECRET_ACCESS_KEY}
+        # Keep enough history to restore to any moment in the last 7 days.
+        retention: 168h
+        snapshot-interval: 24h

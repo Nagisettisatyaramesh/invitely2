@@ -1,0 +1,123 @@
+/* Birthday candles and gold scratch-card openings. Colours come from the invitation's theme. */
+
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--inv-ink);
+  background: radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--inv-bg) 90%, var(--inv-accent) 10%) 0%, var(--inv-bg-deep) 72%);
+  transition: opacity 430ms ease;
+}
+.screen[data-done="true"] { opacity: 0; pointer-events: none; }
+
+.label { font: 600 .72rem/1.2 var(--inv-body), system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--inv-ink-dim); }
+.names { max-width: min(92vw, 560px); overflow-wrap: anywhere; text-wrap: balance; font: 500 clamp(2rem, 8vw, 3.6rem)/1 var(--inv-display), Georgia, serif; letter-spacing: -.02em; }
+.hint { max-width: 30ch; font: .86rem/1.45 var(--inv-body), system-ui, sans-serif; color: var(--inv-ink-dim); }
+
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid color-mix(in srgb, var(--inv-accent) 55%, transparent);
+  border-radius: 999px;
+  font: 600 .8rem var(--inv-body), system-ui, sans-serif;
+  letter-spacing: .04em;
+  color: var(--inv-ink);
+  background: color-mix(in srgb, var(--inv-bg-deep) 70%, transparent);
+  cursor: pointer;
+}
+.action:hover { border-color: var(--inv-accent); }
+.action:focus-visible, .flameButton:focus-visible, .scratchCard:focus-visible { outline: 2px solid var(--inv-accent); outline-offset: 4px; }
+
+/* ---------- candles ---------- */
+.cake { position: relative; display: grid; justify-items: center; margin-top: 8px; }
+.candles { display: flex; align-items: flex-end; gap: clamp(18px, 6vw, 30px); height: 120px; }
+.flameButton { display: grid; justify-items: center; padding: 6px 4px 0; border-radius: 12px; background: none; border: 0; cursor: pointer; }
+.flameButton:disabled { cursor: default; }
+.flame {
+  width: 16px;
+  height: 26px;
+  border-radius: 50% 50% 45% 45% / 62% 62% 38% 38%;
+  background: radial-gradient(60% 70% at 50% 75%, #fff8d6 0%, #ffd36a 45%, #ff9a3c 80%, rgba(255, 120, 40, 0) 100%);
+  box-shadow: 0 0 18px 6px rgba(255, 190, 90, .45);
+  transform-origin: 50% 90%;
+  animation: flicker 1.4s ease-in-out infinite alternate;
+}
+.flameOut { width: 16px; height: 26px; position: relative; }
+.flameOut::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 6px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(to top, rgba(220, 220, 220, .55), rgba(220, 220, 220, 0));
+  transform: translateX(-50%);
+  animation: smoke 1.6s ease-out forwards;
+}
+.wick { width: 2px; height: 6px; background: #3b2a20; }
+.candle {
+  width: 14px;
+  height: 64px;
+  border-radius: 3px 3px 1px 1px;
+  background: repeating-linear-gradient(135deg, var(--inv-ink) 0 6px, color-mix(in srgb, var(--inv-accent) 70%, var(--inv-ink)) 6px 12px);
+  box-shadow: inset -3px 0 0 rgba(0, 0, 0, .12);
+}
+.tier {
+  width: min(64vw, 260px);
+  height: 74px;
+  border-radius: 14px 14px 8px 8px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--inv-accent) 85%, white) 0 14px, var(--inv-accent) 14px, var(--inv-accent-deep) 100%);
+  box-shadow: 0 22px 40px rgba(0, 0, 0, .35), inset 0 -10px 0 rgba(0, 0, 0, .1);
+}
+.plate { width: min(76vw, 310px); height: 12px; margin-top: -2px; border-radius: 50%; background: color-mix(in srgb, var(--inv-ink) 80%, transparent); box-shadow: 0 8px 18px rgba(0, 0, 0, .3); }
+
+/* ---------- scratch card ---------- */
+.scratchCard {
+  position: relative;
+  width: min(84vw, 360px);
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--inv-accent) 60%, transparent);
+  background: color-mix(in srgb, var(--inv-bg) 88%, white);
+  color: var(--inv-ink);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, .35);
+  touch-action: none;
+  user-select: none;
+}
+.revealed { display: grid; gap: 6px; padding: 0 18px; }
+.revealedLabel { font: 600 .66rem var(--inv-body), system-ui, sans-serif; letter-spacing: .24em; text-transform: uppercase; color: var(--inv-accent-deep); }
+.revealedDate { font: 500 clamp(1.5rem, 6vw, 2.2rem)/1.05 var(--inv-display), Georgia, serif; color: var(--inv-ink); }
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; transition: opacity 600ms ease; }
+.canvas[data-cleared="true"] { opacity: 0; pointer-events: none; }
+
+/* ---------- surprise lock ---------- */
+.lockTime { display: flex; gap: 10px; font: 500 clamp(1.6rem, 7vw, 2.4rem)/1 var(--inv-display), Georgia, serif; }
+.lockUnit { display: grid; gap: 6px; min-width: 64px; padding: 12px 8px; border-radius: 14px; background: color-mix(in srgb, var(--inv-bg-deep) 60%, transparent); border: 1px solid color-mix(in srgb, var(--inv-accent) 35%, transparent); }
+.lockUnit small { font: 600 .6rem var(--inv-body), system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--inv-ink-dim); }
+
+@keyframes flicker {
+  0% { transform: scale(1, 1) rotate(-2deg); }
+  50% { transform: scale(.92, 1.08) rotate(2deg); }
+  100% { transform: scale(1.04, .96) rotate(-1deg); }
+}
+@keyframes smoke { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -26px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .flame, .piece, .flameOut::after { animation: none !important; }
+  .screen, .canvas { transition: none; }
+}

@@ -1,0 +1,16 @@
+.git
+node_modules
+.next
+.next-*
+.netlify
+.vercel
+.env*
+!.env.example
+backend
+deploy
+docs
+invitationstudio 1
+invitationstudio 1.zip
+invitation-studio-platform-v2
+invitation-studio-platform-v2.zip
+*.tsbuildinfo
