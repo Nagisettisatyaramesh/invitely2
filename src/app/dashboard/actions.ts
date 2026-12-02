@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { api, currentUser, getInvite, publicInviteTag } from "@/lib/backend/server";
 import { defaultConfig, normalizeConfig } from "@/lib/invite-config";
-import { starterFromTemplate, templateByKey } from "@/lib/templates";
+import { sampleFromTemplate, starterFromTemplate, templateByKey } from "@/lib/templates";
 import { applyTemplateDraft } from "@/lib/template-draft";
 import { slugify } from "@/lib/format";
 import { CHECKLIST_DEFAULTS, type EventType, type EventTeamMember, type InviteConfig } from "@/lib/types";
@@ -50,6 +50,32 @@ export async function createInvite(input: { type: EventType; name1: string; name
   const r = await api<{ id: string }>("/api/v1/invitely/invites", { method: "POST", body: { slug, event_type: eventType, config } });
   if (r.error !== undefined) return { error: r.error };
   redirect(`/dashboard/${r.data.id}/edit`);
+}
+
+// "Make it yours" in the template studio: creates the invitation from the template and the
+// studio edits, and puts it live straight away. The host confirmed the preview first.
+export async function createFromStudio(input: { template: string; slug: string; draft?: Record<string, unknown> }): Promise<{ error: string } | { id: string; slug: string }> {
+  await me();
+  const tpl = templateByKey(input.template);
+  if (!tpl) return { error: "This template is no longer available." };
+  const draft = input.draft ?? {};
+  const text = (v: unknown, fallback: string) => (typeof v === "string" && v.trim() ? v.trim() : fallback);
+  const name1 = text(draft.name1, tpl.sample.name1 ?? "");
+  const name2 = tpl.sample.name2 ? text(draft.name2, tpl.sample.name2) : "";
+  const slug = slugify(input.slug || [name1, name2].filter(Boolean).join("-"));
+  if (!SLUG_RE.test(slug) || RESERVED.has(slug)) return { error: "Pick a web address with letters, numbers and hyphens, 3 to 50 characters." };
+  // Exactly what the studio preview showed: the template's sample with the studio edits on top.
+  const config = applyTemplateDraft(sampleFromTemplate(tpl), draft);
+  config.hosts = { ...config.hosts, name1, name2 };
+  const created = await api<{ id: string }>("/api/v1/invitely/invites", { method: "POST", body: { slug, event_type: tpl.type, config } });
+  if (created.error !== undefined) {
+    return { error: created.status === 409 || /taken|exists|unique/i.test(created.error) ? `${slug} is already taken. Try another web address.` : created.error };
+  }
+  const live = await api(inv(created.data.id), { method: "PATCH", body: { published: true } });
+  if (live.error !== undefined) return { error: `Your invitation was saved as a draft but could not go live: ${live.error}` };
+  refreshPublicInvite(slug);
+  revalidatePath("/dashboard");
+  return { id: created.data.id, slug };
 }
 
 export async function saveConfig(id: string, config: InviteConfig) {

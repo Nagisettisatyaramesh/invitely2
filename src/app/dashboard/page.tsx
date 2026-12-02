@@ -5,8 +5,10 @@ import { displayTitle } from "@/lib/themes";
 import { normalizeConfig } from "@/lib/invite-config";
 import { inviteUrl, shortDate } from "@/lib/format";
 import { HomeHero } from "@/components/dashboard/HomeHero";
+import { InviteLinks } from "@/components/dashboard/InviteLinks";
 
-export default async function DashboardHome() {
+export default async function DashboardHome({ searchParams }: { searchParams: Promise<{ created?: string }> }) {
+  const { created } = await searchParams;
   // Events this person owns, co-hosts or was added to the team of, newest first.
   const invites = (await api<Invite[]>("/api/v1/invitely/invites")).data ?? [];
 
@@ -27,9 +29,15 @@ export default async function DashboardHome() {
   }
 
   const others = primary ? invites.filter((i) => i.id !== primary.id) : invites;
+  // Every invitation's guest link, so the host can open or copy any of them from here.
+  const links = invites.map((i) => {
+    const c = normalizeConfig(i.config, i.event_type as EventType);
+    return { id: i.id, title: displayTitle(c) || "Untitled", type: EVENT_TYPES[i.event_type]?.label ?? "Event", url: inviteUrl(i.slug), live: i.published, date: shortDate(c.event.dateTime) || "" };
+  });
 
   return (
     <main className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8">
+      <InviteLinks links={links} createdId={created} />
       {primary ? (
         <HomeHero invite={primary} guests={guests} rsvps={rsvps} tasks={tasks} expenses={expenses} />
       ) : (

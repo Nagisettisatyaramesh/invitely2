@@ -28,7 +28,10 @@ export async function middleware(req: NextRequest) {
 
   // The dashboard needs a session. Without the cookie, go straight to sign-in; with one, the
   // backend checks it on every request and the dashboard sends stale sessions to /login.
-  if (pathname.startsWith("/dashboard") && !req.cookies.get("session")?.value) {
+  // Customizing a template needs an account too, so every Customize / Use this design button
+  // (wherever it is on the site) goes through sign-in first and then returns to the studio.
+  const customizing = /^\/templates\/[^/]+\/customize\/?$/.test(pathname);
+  if ((pathname.startsWith("/dashboard") || customizing) && !req.cookies.get("session")?.value) {
     const url = req.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";

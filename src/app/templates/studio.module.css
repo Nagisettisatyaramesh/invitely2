@@ -16,7 +16,7 @@
   padding-block: 8px;
 }
 .headerInner h1 { font: 400 clamp(1.3rem, 2.4vw, 2rem)/1.12 var(--editorial); text-align: center; }
-.headerInner > button { justify-self: end; }
+.headerInner > button, .headerInner > .headerActions { justify-self: end; }
 .header a, .canvasBar button { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; color: var(--ink-2); }
 .header a { min-height: 44px; }
 .header a { justify-self: start; }
@@ -157,3 +157,25 @@
 .quickFunctions > button, .quickFunction + button { width: fit-content; gap: 6px; }
 .quickFunction { position: relative; display: grid; gap: 8px; border: 1px solid #e3d4c2; border-radius: 8px; padding: 12px; background: #faf5ea; }
 .removeFunction { position: absolute; inset: 4px 4px auto auto; width: 36px; height: 36px; display: grid; place-items: center; cursor: pointer; }
+
+/* Make it yours: header actions, the full-screen preview and the confirmation */
+.headerActions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.headerActions button { gap: 6px; }
+.overlay { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; background: #1f1a16cc; backdrop-filter: blur(4px); }
+.fullBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; width: min(100%, 980px); color: #fffaf3; }
+.fullBar strong { font: 400 1.25rem/1.2 var(--editorial); }
+.close { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #fffaf3; }
+.close:hover { background: #ffffff1f; }
+.fullFrame { width: min(100%, 430px); height: min(calc(100dvh - 110px), 932px); border: 6px solid #302822; border-radius: 30px; background: var(--paper); box-shadow: 0 30px 60px -30px #000; }
+.confirm { display: grid; gap: 16px; width: min(100%, 480px); padding: clamp(20px, 4vw, 32px); border-radius: 14px; background: var(--paper); box-shadow: 0 30px 60px -30px #000; }
+.confirm h2 { font: 400 1.7rem/1.15 var(--editorial); }
+.confirm > p { color: var(--ink-2); line-height: 1.55; }
+.slugRow { display: flex; align-items: center; gap: 6px; }
+.slugRow input { flex: 1; min-width: 0; }
+.slugRow span { color: var(--ink-2); font-size: .85rem; white-space: nowrap; }
+.confirmError { color: var(--clay-dark); font-size: .9rem; }
+.confirmActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+@media (max-width: 760px) {
+  .headerInner .headerActions > button:first-child { display: none; }
+  .fullFrame { width: 100%; height: calc(100dvh - 90px); border-width: 0; border-radius: 12px; }
+}

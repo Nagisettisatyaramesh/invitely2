@@ -42,10 +42,14 @@ func (h *Handler) Routes(loginRateLimit ...func(http.Handler) http.Handler) chi.
 			rl.Use(loginRateLimit[0])
 			rl.Post("/magic-link", h.handleMagicLink)
 			rl.Post("/verify", h.handleVerify)
+			rl.Post("/otp/request", h.handleOTPRequest)
+			rl.Post("/otp/verify", h.handleOTPVerify)
 		})
 	} else {
 		r.Post("/magic-link", h.handleMagicLink)
 		r.Post("/verify", h.handleVerify)
+		r.Post("/otp/request", h.handleOTPRequest)
+		r.Post("/otp/verify", h.handleOTPVerify)
 	}
 
 	r.Post("/logout", h.handleLogout)
@@ -96,7 +100,8 @@ func (h *Handler) handleVerify(w http.ResponseWriter, r *http.Request) {
 
 	req.Token = strings.TrimSpace(req.Token)
 
-	if req.Token == "" {
+	// Sign-in codes are only accepted by /otp/verify, which counts wrong attempts.
+	if req.Token == "" || strings.HasPrefix(req.Token, otpPrefix) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "token is required"})
 		return
 	}
@@ -113,6 +118,11 @@ func (h *Handler) handleVerify(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	h.startSession(w, resp)
+}
+
+// startSession sets the session cookie after a successful sign-in and writes the response.
+func (h *Handler) startSession(w http.ResponseWriter, resp *AuthResponse) {
 	// Set the session cookie. MaxAge mirrors the server-side session
 	// lifetime so the browser-side cookie does not outlive the database
 	// record (otherwise the cookie sits around looking valid while every
@@ -291,6 +301,65 @@ func extractToken(r *http.Request) string {
 	}
 
 	return ""
+}
+
+// OTPRequest asks for a sign-in code; OTPVerifyRequest signs in with it.
+type OTPRequest struct {
+	Email string `json:"email"`
+}
+
+type OTPVerifyRequest struct {
+	Email string `json:"email"`
+	Code  string `json:"code"`
+}
+
+// handleOTPRequest handles POST /api/v1/auth/otp/request.
+func (h *Handler) handleOTPRequest(w http.ResponseWriter, r *http.Request) {
+	var req OTPRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
+		return
+	}
+	email := strings.TrimSpace(strings.ToLower(req.Email))
+	if email == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "email is required"})
+		return
+	}
+	if err := h.service.RequestOTP(r.Context(), email); err != nil {
+		if err == ErrInvalidEmail {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid email address"})
+			return
+		}
+		h.logger.Error().Err(err).Str("email", email).Msg("failed to request sign-in code")
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"message": "If this email can sign in, a code has been sent."})
+}
+
+// handleOTPVerify handles POST /api/v1/auth/otp/verify.
+func (h *Handler) handleOTPVerify(w http.ResponseWriter, r *http.Request) {
+	var req OTPVerifyRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
+		return
+	}
+	email := strings.TrimSpace(strings.ToLower(req.Email))
+	if email == "" || strings.TrimSpace(req.Code) == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "email and code are required"})
+		return
+	}
+	resp, err := h.service.VerifyOTP(r.Context(), email, req.Code)
+	switch {
+	case err == nil:
+		h.startSession(w, resp)
+	case err == ErrTooManyAttempts:
+		writeJSON(w, http.StatusTooManyRequests, map[string]string{"error": "Too many wrong codes. Ask for a new code."})
+	case err == ErrInvalidToken:
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "That code is wrong or has expired."})
+	default:
+		ref := errcode.Ref()
+		h.logger.Error().Err(err).Str("error_code", ref).Msg("failed to verify sign-in code")
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "an internal error occurred (ref: " + ref + ")"})
+	}
 }
 
 // writeJSON encodes data as JSON and writes it to the response.

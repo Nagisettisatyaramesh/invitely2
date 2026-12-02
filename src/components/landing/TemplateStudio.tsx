@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, RotateCcw, Palette, SlidersHorizontal, Share2, Database, Download } from "lucide-react";
+import { ArrowLeft, RotateCcw, Palette, SlidersHorizontal, Share2, Database, Download, Eye, X } from "lucide-react";
+import { createFromStudio } from "@/app/dashboard/actions";
 import { displayTitle, FONT_PAIRS, PRESETS } from "@/lib/themes";
 import { applyTemplateDraft, draftKey, googleMapsLink } from "@/lib/template-draft";
 import { OPENINGS, type InviteConfig, type PreviewRsvp } from "@/lib/types";
@@ -39,7 +40,7 @@ const stylePresets = [
   { name: "Clean editorial", preset: "slate", opening: "none" },
 ] as const;
 
-export function TemplateStudio({ template, sample, signedIn }: { template: Template; sample: InviteConfig; signedIn: boolean }) {
+export function TemplateStudio({ template, sample }: { template: Template; sample: InviteConfig; signedIn?: boolean }) {
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [tab, setTab] = useState<"start" | "details" | "design" | "share" | "rsvps">("start");
   const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
@@ -48,10 +49,15 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
   const [replies, setReplies] = useState<PreviewRsvp[]>([]);
   const [notice, setNotice] = useState("");
   const [revision, setRevision] = useState(0);
-  const [storageError, setStorageError] = useState(false);
   const mapsValue = draft.mapsUrl ?? "";
   const invalidMap = googleMapsLink(mapsValue) === undefined;
   const frame = useRef<HTMLIFrameElement>(null);
+  const fullFrame = useRef<HTMLIFrameElement>(null);
+  const [fullPreview, setFullPreview] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [liveSlug, setLiveSlug] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState("");
   const router = useRouter();
   const defaults: Record<string, string> = { eyebrow: sample.texts.eyebrow, headline: sample.event.headline };
   const config = applyTemplateDraft(sample, draft);
@@ -95,14 +101,15 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
 
   useEffect(() => {
     latest.current = previewMessage;
-    frame.current?.contentWindow?.postMessage(previewMessage, location.origin);
+    for (const f of [frame.current, fullFrame.current]) f?.contentWindow?.postMessage(previewMessage, location.origin);
   }, [previewMessage]);
 
   useEffect(() => {
     function receive(event: MessageEvent) {
-      if (event.origin !== location.origin || event.source !== frame.current?.contentWindow) return;
+      const source = [frame.current, fullFrame.current].find(f => f && event.source === f.contentWindow);
+      if (event.origin !== location.origin || !source) return;
       if (event.data?.type === "preview-ready") {
-        frame.current?.contentWindow?.postMessage(latest.current, location.origin);
+        source.contentWindow?.postMessage(latest.current, location.origin);
       }
       if (event.data?.type === "preview-rsvp" && event.data.reply) {
         setReplies(current => [...current, event.data.reply]);
@@ -110,6 +117,7 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
       if (event.data?.type === "edit-field") {
         const field = editFields[event.data.field];
         if (!field) return;
+        setFullPreview(false);
         setTab("details");
         setMobileView("edit");
         requestAnimationFrame(() => document.getElementById(`studio-${field}`)?.focus());
@@ -143,24 +151,44 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
-  function continueToDraft() {
+  // Make it yours: check the details, then ask the host to confirm they checked the preview.
+  function makeItYours() {
+    if (!checkDetails()) return;
+    setLiveSlug(slug);
+    setCreateError("");
+    setConfirming(true);
+  }
+
+  async function createInvite() {
+    if (creating) return;
+    setCreating(true);
+    setCreateError("");
+    try { sessionStorage.setItem(draftKey(template.key), JSON.stringify(draft)); } catch { /* The draft is sent below anyway. */ }
+    const result = await createFromStudio({ template: template.key, slug: liveSlug || slug, draft })
+      .catch(() => ({ error: "The server is not reachable. Please try again." }));
+    if ("error" in result) {
+      setCreating(false);
+      setCreateError(result.error);
+      return;
+    }
+    try { sessionStorage.removeItem(draftKey(template.key)); } catch { /* Nothing to clear. */ }
+    router.push(`/dashboard?created=${encodeURIComponent(result.id)}`);
+  }
+
+  function checkDetails() {
     if (invalidMap) {
       setTab("details");
       setMobileView("edit");
       requestAnimationFrame(() => document.getElementById("studio-mapsUrl")?.focus());
-      return;
+      return false;
     }
     if (invalidWhatsApp || invalidUpi) {
       setTab("details");
       setMobileView("edit");
       requestAnimationFrame(() => document.getElementById(invalidWhatsApp ? "studio-whatsapp" : "studio-upi")?.focus());
-      return;
+      return false;
     }
-    try {
-      sessionStorage.setItem(draftKey(template.key), JSON.stringify(draft));
-      const target = `/dashboard/new?template=${encodeURIComponent(template.key)}`;
-      router.push(signedIn ? target : `/login?next=${encodeURIComponent(target)}`);
-    } catch { setStorageError(true); }
+    return true;
   }
 
   const featuredPalettes = Array.from(new Set([sample.theme.preset, config.theme.preset, "kasavu", "rose", "nightsky", "slate"]));
@@ -181,14 +209,16 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
         <div className={`${shared.shell} ${styles.headerInner}`}>
           <Link href={`/templates/${template.key}`}><ArrowLeft size={16} /> Back to sample</Link>
           <h1>{template.name}</h1>
-          <button type="button" className={shared.primary} onClick={continueToDraft}>Continue to draft</button>
+          <div className={styles.headerActions}>
+            <button type="button" className={shared.secondary} onClick={() => setFullPreview(true)}><Eye size={16} /> Full preview</button>
+            <button type="button" className={shared.primary} onClick={makeItYours}>Make it yours</button>
+          </div>
         </div>
         <div className={styles.mobileSwitch} role="group" aria-label="Studio view">
           <button type="button" aria-pressed={mobileView === "edit"} onClick={() => switchMobileView("edit")}>Edit</button>
           <button type="button" aria-pressed={mobileView === "preview"} onClick={() => switchMobileView("preview")}>Preview</button>
         </div>
       </header>
-      {storageError && <p className={styles.error} role="alert">Enable session storage to carry your changes into a draft.</p>}
       <div className={`${shared.shell} ${styles.workspace}`} data-mobile-view={mobileView}>
         <section className={styles.canvas} aria-label="Live invitation preview">
           <div className={styles.canvasBar}>
@@ -318,7 +348,7 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
                   catch { setNotice("Clipboard unavailable. You can open the message in WhatsApp."); }
                 }}>Copy message</button>
                 <a className={shared.secondary} target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}>Open WhatsApp</a>
-                <button type="button" className={shared.primary} onClick={continueToDraft}>Continue to draft</button>
+                <button type="button" className={shared.primary} onClick={makeItYours}>Make it yours</button>
               </div>
             </div>
           ) : tab === "rsvps" ? (
@@ -407,6 +437,44 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
         </section>
         </div>
       </div>
+      {fullPreview && (
+        <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="Full invitation preview"
+          onClick={event => { if (event.target === event.currentTarget) setFullPreview(false); }}>
+          <div className={styles.fullBar}>
+            <strong>Your invitation, as guests will see it</strong>
+            <div className={styles.headerActions}>
+              <button type="button" className={shared.secondary} onClick={() => setFullPreview(false)}>Keep editing</button>
+              <button type="button" className={shared.primary} onClick={() => { setFullPreview(false); makeItYours(); }}>Make it yours</button>
+              <button type="button" className={styles.close} aria-label="Close preview" onClick={() => setFullPreview(false)}><X size={20} /></button>
+            </div>
+          </div>
+          <iframe ref={fullFrame} className={styles.fullFrame} title="Full invitation preview" src="/preview" />
+        </div>
+      )}
+      {confirming && (
+        <div className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="confirm-title"
+          onClick={event => { if (event.target === event.currentTarget && !creating) setConfirming(false); }}>
+          <div className={styles.confirm}>
+            <h2 id="confirm-title">Create your invitation?</h2>
+            <p>Have you checked the preview and made the changes you need? Once the invitation is live, changes will be limited.</p>
+            <label className="field" htmlFor="confirm-slug">
+              Web address
+              <span className={styles.slugRow}>
+                <input id="confirm-slug" value={liveSlug} maxLength={50} onChange={event => setLiveSlug(slugify(event.target.value))} />
+                <span>.{process.env.NEXT_PUBLIC_ROOT_DOMAIN || "localhost:3000"}</span>
+              </span>
+            </label>
+            {createError && <p className={styles.confirmError} role="alert">{createError}</p>}
+            <div className={styles.confirmActions}>
+              <button type="button" className={shared.secondary} disabled={creating}
+                onClick={() => { setConfirming(false); setFullPreview(true); }}>Check preview again</button>
+              <button type="button" className={shared.primary} disabled={creating || !liveSlug} onClick={createInvite}>
+                {creating ? "Creating" : "Yes, create my invite"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

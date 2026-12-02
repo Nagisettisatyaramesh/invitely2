@@ -567,6 +567,7 @@ func New(cfg *config.Config, db database.DB, logger zerolog.Logger) *Server {
 			"/api/v1/auth/magic-link",
 			"/api/v1/invitely/public/", // guest replies: honeypot, time and rate checks instead
 			"/api/v1/auth/verify",
+			"/api/v1/auth/otp/", // sign-in codes: request and verify happen before there is a session
 			"/api/v1/comments/public/",
 			"/api/v1/feedback/public",         // unauthenticated guest bug reports
 			"/api/v1/unsubscribe",             // token-based email opt-out (no session)
